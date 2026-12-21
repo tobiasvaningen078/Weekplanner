@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mijn weekplanner</title>
+<meta name="claude:search" content="Persoonlijke weekplanner in het Nederlands voor de telefoon, met drie schermen: Vandaag, Week en Leuk. Een getekend beestje past zijn humeur aan je rooster aan. Toont diensten, korte rust, studietijd en vrije tijd, met een weetje van de dag en vrijetijdsideeën. Ook wel: weekoverzicht, rooster, agenda-app.">
+<meta name="apple-mobile-web-app-title" content="Weekplanner"><link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10152b);--ink:light-dark(#171c38,#eef1ff);--soft:light-dark(#59618a,#abb4da);--line:light-dark(#e3e6f3,#2a3359);--card:light-dark(#f1f3fb,#1b2344);--werk:light-dark(#2f4fe0,#8199ff);--studie:light-dark(#d9431f,#ff8468);--afspraak:light-dark(#717aa3,#929cc8);--vrij:#ffcf33}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-bottom:100px}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;overflow-x:clip}
+.in{max-width:620px;margin:auto;padding:0 20px}
+header{background:var(--m);color:var(--mi)}header .in{position:relative;padding-top:20px;padding-bottom:22px;display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:12px;align-items:center}
+h1{font-size:32px;line-height:1.08;margin:4px 0 6px;font-weight:800;overflow-wrap:break-word}h2{font-size:21px;margin:26px 0 10px;line-height:1.2}p{margin:0}
+button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;min-height:48px;border-radius:14px}
+:focus-visible{outline:3px solid var(--studie);outline-offset:2px}
+.main{background:var(--vrij);color:#171c38;font-weight:700;padding:10px 20px}.sub{background:var(--card);padding:10px 18px;font-weight:600}
+#pet{background:none;padding:0;width:132px;height:132px}#pet svg{width:100%;height:100%;display:block}
+#say{grid-column:1/-1;font-weight:600}
+main.in{padding-bottom:110px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:2}nav .in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 12px}
+nav button{background:none;font-size:15px;font-weight:600;color:var(--soft)}nav button[aria-current]{background:var(--card);color:var(--ink)}
+.ev{display:grid;grid-template-columns:8px minmax(0,1fr);gap:0 12px;padding:10px 0}.ev i{grid-row:span 2;border-radius:4px;background:var(--c)}.ev b{font-weight:600}.ev span{color:var(--soft);font-size:15px}.ev.done{opacity:.5}
+.tip{background:var(--card);border-radius:16px;padding:14px 16px;margin-top:10px}
+.big{background:var(--vrij);color:#171c38}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 14px}.figs b{display:block;font-size:32px;line-height:1.1}.figs span{font-size:14px;color:var(--soft)}
+#week details{border-top:1px solid var(--line)}#week summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 12px;padding:14px 0;align-items:center}
+summary::-webkit-details-marker{display:none}#week summary b{line-height:1.15}#week summary b small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.bar{position:relative;height:16px;border-radius:8px;background:var(--card);overflow:hidden}.bar i{position:absolute;inset:0 auto 0 0;background:var(--c);border-radius:8px}
+.sm{display:block;font-size:15px;margin-bottom:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.body{padding:0 0 14px 60px}.body select{min-height:44px;border:0;border-radius:10px;background:var(--card);padding:0 8px;font-size:16px;margin-top:6px;justify-self:start;grid-column:2}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--soft);margin-bottom:12px}.key i{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--c);margin-right:6px}
+.prog{height:22px;border-radius:11px;background:var(--card);overflow:hidden;margin:10px 0}.prog i{display:block;height:100%;background:var(--studie);border-radius:11px;transition:width .4s}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+label{flex:1}input[type=number]{width:80px;min-height:46px;border:0;border-radius:12px;background:var(--card);padding:6px 12px;font-size:17px}input[type=checkbox]{width:26px;height:26px;accent-color:var(--werk)}
+textarea{width:100%;height:120px;border:0;border-radius:14px;background:var(--card);padding:12px;font-size:16px}
+#note{font-size:15px;color:var(--soft);padding-top:14px}#note:empty{display:none}
+.c{position:fixed;top:-20px;width:10px;height:16px;border-radius:3px;z-index:3;pointer-events:none;animation:f 1.8s ease-in forwards}@keyframes f{to{transform:translateY(105vh) rotate(700deg)}}
+#pet .b{transform-origin:60px 105px;animation:h 3s ease-in-out infinite}@keyframes h{50%{transform:scaleY(1.04)}}
+@media(prefers-reduced-motion:reduce){.c{display:none}#pet .b,.prog i{animation:none;transition:none}}
+</style></head><body>
+<header id="top"><div class="in"><div><p id="date"></p><h1 id="head"></h1><p id="subh"></p></div><button id="pet" aria-label="Aai het beestje"></button><p id="say" role="status"></p></div></header>
+<main class="in"><p id="note" role="status"></p>
+<section id="p-vandaag"></section>
+<section id="p-week" hidden><div class="figs" id="figs"></div><div class="key"><span><i style="--c:var(--werk)"></i>werk</span><span><i style="--c:var(--studie)"></i>studie</span><span><i style="--c:var(--afspraak)"></i>afspraak</span><span><i style="--c:var(--vrij)"></i>vrij houden</span></div><div id="week"></div></section>
+<section id="p-leuk" hidden><h2>Weetje van de dag</h2><p class="tip big" id="fact"></p><div class="row"><button class="sub" id="more">Nog een weetje</button></div>
+<h2>Wat ga je doen met je vrije tijd?</h2><p class="tip" id="idea">Tik op de knop en laat het lot beslissen.</p><div class="row"><button class="main" id="spin">Verras me</button></div>
+<h2>Studie deze week</h2><p id="st"></p><div class="prog" aria-hidden="true"><i id="stb"></i></div><div class="row"><button class="main" id="plus">Half uur gedaan</button><button class="sub" id="min">Half uur eraf</button></div></section>
+<section id="p-meer" hidden><h2>Instellingen</h2><div class="row"><label for="goal">Studie-uren per week</label><input id="goal" type="number" min="0" max="30" inputmode="numeric"></div><div class="row"><label for="slaap">Slaapuren (23 tot 7 uur) meetellen als werk</label><input id="slaap" type="checkbox"></div>
+<h2>Agenda met de hand plakken</h2><textarea id="txt" aria-label="Agenda" placeholder="21 dec 2026 om 07:00 ; 21 dec 2026 om 15:00 ; Vroege dienst"></textarea><div class="row"><button class="main" id="go">Verwerk</button></div>
+<h2>Privacy</h2><p>Je agenda blijft op dit apparaat en wordt nergens opgeslagen op internet.</p><div class="row"><button class="sub" id="wipe">Wis mijn gegevens</button></div></section></main>
+<nav aria-label="Schermen"><div class="in" id="nav"></div></nav>
+<script>
+{
+const $=i=>document.getElementById(i),H=36e5,esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const K='weekplanner1',fresh=()=>({ev:null,types:{},goal:4,slaap:false,st:{w:0,n:0}});let S=fresh();
+try{Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S));return true}catch(e){return false}};
+const day=(d,n=0)=>{d=new Date(d);return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)};
+const at=(d,h)=>{d=new Date(d);return +new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,Math.round(h*60))};
+const tm=t=>new Date(t).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+const dn=t=>new Date(t).toLocaleDateString('nl-NL',{weekday:'long'});
+const dm=t=>new Date(t).toLocaleDateString('nl-NL',{day:'numeric',month:'long'});
+const hrs=h=>(Math.round(h*10)/10).toLocaleString('nl-NL');
+const M={jan:0,feb:1,mrt:2,maa:2,mar:2,apr:3,mei:4,may:4,jun:5,jul:6,aug:7,sep:8,okt:9,oct:9,nov:10,dec:11};
+function pd(s){s=s.toLowerCase();let y,m,d,x;
+ if(x=s.match(/(\d{4})-(\d\d?)-(\d\d?)/))[y,m,d]=[+x[1],x[2]-1,+x[3]];
+ else if(x=s.match(/(\d\d?)[-\/.](\d\d?)[-\/.](\d{4}|\d\d)(?!\d)/))[d,m,y]=[+x[1],x[2]-1,+x[3]];
+ else if((x=s.match(/(\d\d?)\s+([a-z]{3})[a-z]*\.?,?\s+(\d{4})/))&&x[2] in M)[d,m,y]=[+x[1],M[x[2]],+x[3]];
+ else if((x=s.match(/([a-z]{3})[a-z]*\.?\s+(\d\d?),?\s+(\d{4})/))&&x[1] in M)[m,d,y]=[M[x[1]],+x[2],+x[3]];
+ else if(x=s.match(/vandaag|overmorgen|morgen/)){const q=day(Date.now(),{vandaag:0,morgen:1,overmorgen:2}[x[0]]);[y,m,d]=[q.getFullYear(),q.getMonth(),q.getDate()]}
+ else return null;
+ if(y<100)y+=2000;if(m<0||m>11||d<1||d>31)return null;
+ const t=s.match(/(\d\d?):(\d\d)(?::\d\d)?\s*([ap])?/);let h=t?+t[1]:0;if(t&&t[3])h=h%12+(t[3]=='p'?12:0);
+ return +new Date(y,m,d,h,t?+t[2]:0)}
+function parse(txt){const ev=[],bad=[];for(const l of txt.split(/\r?\n/)){if(!l.trim())continue;const p=l.split(';');const a=pd(p[0]||''),b=pd(p[1]||''),t=p.slice(2).join(';').trim();
+ if(a==null||b==null||b<a||!t){bad.push(l);continue}
+ const mid=+day(a)==a;ev.push({a,b,t,all:mid&&(b==a||b-a>=22.9*H)})}return{ev,bad}}
+const guess=t=>/deadline|inlever|tentamen|toets|examen/i.test(t)?'deadline':/avans|studie|studeren|college|school|\bles(dag)?\b|opdracht/i.test(t)?'studie':/dienst|werk|zomervilla|overleg|vroeg|\blaat\b|nacht|slaap|rooster|teamdag|scholing|^(v|l|n|s|d)\d?$/i.test(t)?'werk':'afspraak';
+const type=e=>S.types[e.t.toLowerCase()]||guess(e.t);
+
+const demo=()=>!S.ev,ty=x=>x=='deadline'?'studie':x,col=e=>`var(--${ty(type(e))})`;
+function sample(){const w=day(Date.now()),e=(n,h,k,t)=>({a:at(day(w,n),h),b:at(day(w,n),k),t});return[e(0,14.5,22.5,'Late dienst'),e(1,7,15,'Vroege dienst'),e(2,9.5,16,'Lesdag Avans'),{a:at(day(w,3),16),b:at(day(w,4),10),t:'Slaapdienst'},e(5,19,22,'Eten met vrienden'),{a:+day(w,5),b:+day(w,6),t:'Deadline verslag',all:true}]}
+// uren van een slaapdienst tussen 23 en 7 uur, binnen het venster
+function asleep(e,lo,hi){if(S.slaap||!/slaap/i.test(e.t))return 0;let s=0;for(let d=day(e.a,-1);+d<e.b;d=day(d,1))s+=Math.max(0,Math.min(e.b,at(day(d,1),7),hi)-Math.max(e.a,at(d,23),lo));return s/H}
+// vrije blokken op een dag, tussen 9 en 22 uur
+function free(d,ev,from){let lo=Math.max(at(d,9),from),hi=at(d,22);const busy=ev.filter(e=>!e.all).map(e=>{const w=type(e)=='werk'?H/2:0;const n=/nacht/i.test(e.t)?6*H:0;return[e.a-w-n,e.b+w+n]}).sort((x,y)=>x[0]-y[0]);const r=[];for(const[a,b]of busy){if(a>lo)r.push([lo,Math.min(a,hi)]);lo=Math.max(lo,b)}r.push([lo,hi]);return r.filter(x=>x[1]-x[0]>=H)}
+function plan(all,w,now){const end=+day(w,7),ev=all.filter(e=>e.a<end&&(e.b>+w||e.a>=+w)).sort((x,y)=>x.a-y.a);
+ const own=(e)=>(Math.min(e.b,end)-Math.max(e.a,+w))/H,timed=ev.filter(e=>!e.all);
+ const work=timed.filter(e=>type(e)=='werk').reduce((s,e)=>s+own(e)-asleep(e,+w,end),0),had=timed.filter(e=>type(e)=='studie').reduce((s,e)=>s+own(e),0);
+ const from=Math.ceil(now/(H/2))*(H/2);let blocks=[];for(let i=0;i<7;i++)blocks.push(...free(day(w,i),ev,from));
+ const big=(l)=>l.reduce((m,x)=>!m||x[1]-x[0]>m[1]-m[0]?x:m,null);
+ const rest=big(blocks);blocks=blocks.filter(x=>x!==rest);
+ const study=[];let need=Math.max(0,S.goal-had);
+ while(need>0){const c=blocks.filter(x=>x[1]-x[0]>=1.5*H&&!study.some(s=>+day(s[0])==+day(x[0])));const b=big(c);if(!b)break;const n=Math.min(3,Math.max(1,need),(b[1]-b[0])/H);study.push([b[0],b[0]+n*H]);need-=n}
+ const shifts=all.filter(e=>!e.all&&type(e)=='werk').sort((x,y)=>x.a-y.a),short=[];
+ for(let i=1;i<shifts.length;i++){const p=shifts[i-1],q=shifts[i],g=(q.a-p.b)/H;if(q.a>=+w&&q.a<end&&g>=0&&g<11&&+day(p.a)!=+day(q.a))short.push([p,q,g])}
+ const clash=[];for(let i=0;i<timed.length;i++)for(let j=i+1;j<timed.length;j++)if(timed[j].a<timed[i].b)clash.push([timed[i],timed[j]]);
+ return{ev,work,had,rest,study:study.sort((a,b)=>a[0]-b[0]),need:Math.max(0,need),short,clash}}
+
+const MOOD={vrij:['#ffcf33','#171c38'],vroeg:['#ff9d76','#171c38'],laat:['#2f4fe0','#fff'],slaap:['#1d2658','#fff'],druk:['#8fd8d2','#171c38']};
+const SAY={vrij:['Vandaag hoef ik niks. Heerlijk.','Bank of buiten? Allebei mag.','Ik doe vandaag precies nul dingen.'],vroeg:['Eerst koffie, dan praten.','Wie heeft de ochtend uitgevonden?','Vroeg op, vroeg klaar.'],laat:['Ik ben op mijn best na de middag.','Avondploeg, beste ploeg.','Neem iets lekkers mee voor straks.'],slaap:['Kussen mee? Tandenborstel mee?','Ik slaap ook op mijn werk.','Hopelijk een stille nacht.'],druk:['Eén ding tegelijk.','Dit gaan we gewoon doen.','Vergeet je water niet.']};
+const FACT=['Wombats poepen blokjes.','Nintendo is opgericht in 1889, het jaar waarin de Eiffeltoren openging.','Cleopatra leefde dichter bij de maanlanding dan bij de bouw van de grote piramide van Gizeh.','Haaien bestaan langer dan bomen.','Een banaan is volgens biologen een bes. Een aardbei niet.','Een octopus heeft drie harten en blauw bloed.','Op Venus duurt een dag langer dan een jaar.','Het nationale dier van Schotland is de eenhoorn.','In Oxford werd al lesgegeven voordat de hoofdstad van de Azteken bestond.','De kortste oorlog ooit, in 1896 tussen Engeland en Zanzibar, duurde nog geen drie kwartier.','De kleur oranje is genoemd naar de vrucht, niet andersom.','De Eiffeltoren kan op een hete dag zo\'n 15 centimeter hoger worden.','Tussen Finland en Noord-Korea ligt maar één land: Rusland.','Een spel van 52 kaarten kun je op meer manieren schudden dan er atomen op aarde zijn.'];
+const IDEA=['Ga een half uur naar buiten zonder telefoon in je hand.','Kook iets wat je nog nooit hebt gemaakt.','Luister een heel album van begin tot eind.','Bel iemand die je te lang niet hebt gesproken.','Fiets naar het water en kijk een kwartier naar niks.','Kijk de film die al maanden op je lijstje staat.','Doe een dutje van twintig minuten. Zonder schuldgevoel.','Maak tien foto\'s van één en hetzelfde onderwerp.','Speel een bordspel of kaartspel met iemand.','Zoek een nutteloos feitje en vertel het vandaag aan drie mensen.','Neem een lange douche en trek je lekkerste trui aan.','Haal iets bij de bakker en doe alsof het zondag is.'];
+function pet(m){const d='#171c38',eye=m=='slaap'?`<path d="M38 66q6 6 12 0M70 66q6 6 12 0" fill="none" stroke="${d}" stroke-width="4" stroke-linecap="round"/>`:m=='vroeg'?`<circle cx="44" cy="66" r="6" fill="${d}"/><circle cx="76" cy="66" r="6" fill="${d}"/><path d="M35 60h18M67 60h18" stroke="#e9edff" stroke-width="7"/>`:`<circle cx="44" cy="64" r="6" fill="${d}"/><circle cx="76" cy="64" r="6" fill="${d}"/><circle cx="46" cy="62" r="2" fill="#fff"/><circle cx="78" cy="62" r="2" fill="#fff"/>`;
+ const ex={vrij:`<path d="M30 56h27v7a13 11 0 0 1-27 0zM63 56h27v7a13 11 0 0 1-27 0zM56 58h8" fill="${d}" stroke="${d}" stroke-width="3" stroke-linejoin="round"/>`,vroeg:`<path d="M84 84h20v16a6 6 0 0 1-6 6h-8a6 6 0 0 1-6-6z" fill="#d9431f"/><path d="M104 88q9 0 7 7t-8 5" fill="none" stroke="#d9431f" stroke-width="4"/><path d="M90 78q-3-5 0-9M98 78q-3-5 0-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,laat:`<path d="M92 12l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#ffcf33"/>`,slaap:`<path d="M24 46q34-44 70-12l12 26q-14-16-26-14z" fill="#d9431f"/><circle cx="106" cy="62" r="8" fill="#fff"/>`,druk:`<path d="M60 100l-13-7v14zM60 100l13-7v14z" fill="#d9431f"/>`}[m];
+ return`<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="112" rx="42" ry="5" opacity=".18"/><g class="b"><path d="M38 40Q32 18 44 20t10 16M82 40Q88 18 76 20T66 36" fill="#c9d3ff"/><path d="M60 30c32 0 44 26 44 50 0 22-14 30-44 30S16 102 16 80c0-24 12-50 44-50z" fill="#e9edff"/><path d="M16 80c0 22 14 30 44 30s44-8 44-30c-4 14-20 20-44 20S20 94 16 80z" fill="#c9d3ff"/>${eye}<circle cx="32" cy="78" r="6" fill="#ffb3a0"/><circle cx="88" cy="78" r="6" fill="#ffb3a0"/><path d="${m=='slaap'||m=='vroeg'?'M55 80h10':'M50 76q10 11 20 0'}" fill="none" stroke="${d}" stroke-width="4" stroke-linecap="round"/>${ex}</g></svg>`}
+const inT=ms=>{const m=Math.round(ms/6e4);return m<60?`over ${m} minuten`:`over ${Math.floor(m/60)} uur${m%60?` en ${m%60} min`:''}`};
+const rng=(e,d)=>e.all?'hele dag':`${e.a<+d?'tot':tm(e.a)+' tot'} ${tm(e.b)}${+day(e.b)>+d&&e.b>+day(d,1)?' (volgende dag)':''}`;
+const row=(e,d,done)=>`<div class="ev${done?' done':''}"><i style="--c:${col(e)}"></i><b>${esc(e.t)}</b><span>${rng(e,d)}</span></div>`;
+let tab='vandaag',mood='vrij',fi=null,note='',opened=new Set();
+const TABS=[['vandaag','Vandaag'],['week','Week'],['leuk','Leuk'],['meer','Meer']];
+function draw(){const now=Date.now(),t0=day(now),all=demo()?sample():S.ev,p=plan(all,t0,now);
+ const on=(d)=>{const z=+day(d,1);return p.ev.filter(e=>e.a<z&&(e.b>+d||e.a>=+d))};
+ const T=on(t0),timed=T.filter(e=>!e.all),cur=timed.find(e=>e.a<=now&&e.b>now),nx=timed.find(e=>e.a>now),W=timed.find(e=>type(e)=='werk'&&e.b>now);
+ mood=!W?(cur||nx?'druk':'vrij'):/slaap|nacht/i.test(W.t)?'slaap':new Date(W.a).getHours()<9?'vroeg':+day(W.b)>+day(W.a)||new Date(W.b).getHours()>=21?'laat':'druk';
+ $('top').style.cssText=`--m:${MOOD[mood][0]};--mi:${MOOD[mood][1]}`;$('pet').innerHTML=pet(mood);
+ $('date').textContent=`${dn(now)} ${dm(now)}`;
+ $('head').textContent=cur?cur.t:nx?nx.t:timed.length?'Klaar voor vandaag':'Lekker vrij';
+ $('subh').textContent=cur?`Nu bezig, tot ${tm(cur.b)}`:nx?`Om ${tm(nx.a)}, ${inT(nx.a-now)}`:timed.length?'De rest van de dag is van jou':'Er staat niets met een tijd in je agenda';
+ $('say').textContent='“'+SAY[mood][new Date(now).getDate()%3]+'”';
+ $('note').textContent=note||(demo()?'Dit is een voorbeeldweek, tot je eigen agenda erin staat.':'');
+ const tips=[],near=+day(t0,2),nm=t=>+day(t)==+t0?'vandaag':+day(t)==+day(t0,1)?'morgen':dn(t);
+ p.short.filter(s=>s[1].a<near).forEach(([a,b,g])=>tips.push(`Korte nacht: ${hrs(g)} uur tussen ${a.t} en ${b.t}. Leg je spullen vast klaar.`));
+ p.clash.filter(c=>c[1].a<near).forEach(([a,b])=>tips.push(`Let op: ${a.t} en ${b.t} overlappen ${nm(b.a)}.`));
+ p.ev.filter(e=>type(e)=='deadline').forEach(e=>tips.push(`${e.t}: ${nm(e.a)}.`));
+ const s=p.study[0];if(s)tips.push(`Studeren kan goed ${nm(s[0])} van ${tm(s[0])} tot ${tm(s[1])}.`);
+ const M=on(day(t0,1));
+ $('p-vandaag').innerHTML=(T.length?`<h2>Vandaag</h2>${T.map(e=>row(e,t0,!e.all&&e.b<=now)).join('')}`:'')+`<h2>Morgen</h2>${M.length?M.map(e=>row(e,day(t0,1))).join(''):'<p>Niets gepland. Lekker.</p>'}`+(tips.length?`<h2>Goed om te weten</h2>${tips.slice(0,3).map(x=>`<p class="tip">${esc(x)}</p>`).join('')}`:'')+(p.rest?`<p class="tip big">Houd vrij voor jezelf: ${nm(p.rest[0])} van ${tm(p.rest[0])} tot ${tm(p.rest[1])}.</p>`:'');
+ $('figs').innerHTML=[[hrs(p.work),'uur werk, komende 7 dagen'],[hrs(p.had+p.study.reduce((q,x)=>q+(x[1]-x[0])/H,0)),'uur studie, met voorstel'],[p.rest?hrs((p.rest[1]-p.rest[0])/H):0,'uur vrij aan één stuk']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+ let n=0;$('week').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=day(t0,i),z=+day(d,1),L=on(d),lo=at(d,6),is=x=>x&&x[0]>=+d&&x[0]<z,st=p.study.filter(is);
+ const seg=(a,b,c)=>{a=Math.max(a,lo);b=Math.min(b,z);return b>a?`<i style="--c:${c};left:${(a-lo)/(z-lo)*100}%;width:${(b-a)/(z-lo)*100}%"></i>`:''};
+ const mainE=L.find(e=>type(e)=='werk'&&e.a>=+d)||L[0];
+ return`<details data-d="${+d}"${opened.has(+d)?' open':''}><summary><b>${i?new Date(d).toLocaleDateString('nl-NL',{weekday:'short'}).replace('.',''):'nu'}<small>${new Date(d).getDate()}</small></b><span><span class="sm">${mainE?esc(mainE.t)+(L.length>1?` en nog ${L.length-1}`:''):'Vrij'}</span><span class="bar" style="display:block">${is(p.rest)?seg(...p.rest,'var(--vrij)'):''}${st.map(x=>seg(...x,'var(--studie)')).join('')}${L.filter(e=>!e.all).map(e=>seg(e.a,e.b,col(e))).join('')}</span></span></summary><div class="body">${L.map(e=>`<div class="ev"><i style="--c:${col(e)};grid-row:span 3"></i><b>${esc(e.t)}</b><span>${rng(e,d)}</span><select id="t${n++}" aria-label="Soort van ${esc(e.t)}" data-t="${esc(e.t.toLowerCase())}">${['werk','studie','afspraak','deadline'].map(t=>`<option${t==type(e)?' selected':''}>${t}</option>`).join('')}</select></div>`).join('')}${st.map(x=>`<p class="tip">Voorstel: studeren van ${tm(x[0])} tot ${tm(x[1])}.</p>`).join('')}${is(p.rest)?`<p class="tip big">Vrij houden van ${tm(p.rest[0])} tot ${tm(p.rest[1])}.</p>`:''}${!L.length&&!st.length&&!is(p.rest)?'<p>Niets gepland.</p>':''}</div></details>`}).join('');
+ $('fact').textContent=FACT[fi??Math.floor((+t0/864e5))%FACT.length];
+ const mo=+day(t0,-((t0.getDay()+6)%7));if(S.st.w!=mo)S.st={w:mo,n:0};
+ $('st').textContent=S.st.n>=S.goal&&S.goal?`${hrs(S.st.n)} van ${S.goal} uur. Doel gehaald!`:`${hrs(S.st.n)} van ${S.goal} uur gedaan`;$('stb').style.width=Math.min(100,S.goal?S.st.n/S.goal*100:100)+'%';
+ for(const[k]of TABS)$('p-'+k).hidden=k!=tab;
+ $('nav').innerHTML=TABS.map(([k,l])=>`<button id="n-${k}"${k==tab?' aria-current="page"':''}>${l}</button>`).join('')}
+function party(){for(let i=0;i<40;i++){const c=document.createElement('i');c.className='c';c.style.cssText=`left:${Math.random()*100}%;background:${['#ffcf33','#d9431f','#2f4fe0','#8fd8d2'][i%4]};animation-delay:${Math.random()*.5}s`;document.body.append(c);setTimeout(()=>c.remove(),2500)}}
+const pick=(l,not)=>{let x;do x=Math.floor(Math.random()*l.length);while(l.length>1&&l[x]===not);return x};
+function take(txt){const{ev,bad}=parse(txt);if(!ev.length){note='Ik kon geen afspraken vinden. Elke regel moet zijn: begindatum ; einddatum ; titel.';return false}
+ const cut=Math.min(Date.now(),...ev.map(e=>e.a)),k=e=>e.a+'|'+e.b+'|'+e.t,seen=new Set(ev.map(k));S.ev=(S.ev||[]).filter(e=>e.a<cut&&e.a>Date.now()-14*24*H&&!seen.has(k(e))).concat(ev);const ok=save();
+ note=(bad.length?`${bad.length} ${bad.length==1?'regel':'regels'} niet begrepen: ${bad[0].slice(0,60)}`:'')+(ok?'':' Bewaren lukt niet in deze browser.');return true}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.id.slice(2);note='';draw();scrollTo(0,0);$('n-'+tab).focus({preventScroll:true})};
+$('week').addEventListener('toggle',e=>{const d=+e.target.dataset.d;e.target.open?opened.add(d):opened.delete(d)},true);
+$('week').onchange=e=>{const id=e.target.id;S.types[e.target.dataset.t]=e.target.value;save();draw();$(id)?.focus()};
+$('pet').onclick=()=>{const s=SAY[mood],c=$('say').textContent.slice(1,-1);$('say').textContent='“'+s[pick(s,c)]+'”'};
+$('more').onclick=()=>{fi=pick(FACT,$('fact').textContent);$('fact').textContent=FACT[fi]};
+$('spin').onclick=()=>{const c=$('idea').textContent;$('idea').textContent=IDEA[pick(IDEA,c)];party()};
+$('plus').onclick=()=>{const was=S.st.n;S.st.n+=.5;save();draw();if(S.goal&&was<S.goal&&S.st.n>=S.goal)party()};$('min').onclick=()=>{S.st.n=Math.max(0,S.st.n-.5);save();draw()};
+$('goal').value=S.goal;$('goal').onchange=e=>{S.goal=Math.min(30,Math.max(0,+e.target.value||0));e.target.value=S.goal;save();draw()};
+$('slaap').checked=S.slaap;$('slaap').onchange=e=>{S.slaap=e.target.checked;save();draw()};
+$('go').onclick=()=>{if(take($('txt').value)){$('txt').value='';tab='vandaag'}draw();scrollTo(0,0)};
+let arm=0;$('wipe').onclick=e=>{if(!arm){arm=1;e.target.textContent='Zeker weten? Tik nog een keer';return}arm=0;e.target.textContent='Wis mijn gegevens';S=fresh();try{localStorage.removeItem(K)}catch(x){}$('goal').value=4;$('slaap').checked=false;tab='vandaag';note='';draw();scrollTo(0,0)};
+// de iPhone-opdracht geeft de agenda mee achter #d=, dat deel gaat nooit naar een server
+function fromLink(){if(!location.hash.startsWith('#d='))return;let t=location.hash.slice(3);try{t=decodeURIComponent(t)}catch(e){}take(t);try{history.replaceState(null,'',location.pathname)}catch(e){}tab='vandaag'}
+addEventListener('hashchange',()=>{fromLink();draw()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});setInterval(()=>{if(tab=='vandaag'&&!document.hidden)draw()},6e4);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({tab,txt:$('txt').value}));
+const boot=d=>{fromLink();if(TABS.some(x=>x[0]==d?.tab))tab=d.tab;if(d?.txt)$('txt').value=d.txt;draw()};
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}
+</script></body></html>
